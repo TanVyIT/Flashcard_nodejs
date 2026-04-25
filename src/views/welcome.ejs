@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chào mừng | Hệ thống Học Từ Vựng MVC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            /* Background gradient màu pastel hiện đại */
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .hero-title {
+            font-weight: 800;
+            color: #2c3e50;
+            line-height: 1.2;
+        }
+
+        .text-highlight {
+            color: #198754; /* Màu xanh lá chuẩn của nút Đăng nhập bạn hay dùng */
+        }
+
+        /* Hiệu ứng bay lơ lửng cho thẻ Flashcard ảo */
+        .floating-card {
+            animation: float 4s ease-in-out infinite;
+            border-radius: 15px;
+            border: none;
+        }
+
+        .float-delay {
+            animation-delay: 2s; /* Cho thẻ thứ 2 bay lệch nhịp với thẻ 1 */
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(var(--rot)); }
+            50% { transform: translateY(-20px) rotate(var(--rot)); }
+            100% { transform: translateY(0px) rotate(var(--rot)); }
+        }
+
+        .btn-custom {
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg py-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4 text-dark" href="/">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#198754" class="bi bi-journal-bookmark-fill me-2" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M6 1h6v7a.5.5 0 0 1-.757.429L9 7.083 6.757 8.43A.5.5 0 0 1 6 8z"/>
+                    <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+                    <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
+                </svg>
+                MVC Flashcard
+            </a>
+            <div class="d-none d-md-block">
+                <a href="/login" class="btn btn-outline-success btn-custom me-2 px-4">Đăng nhập</a>
+                <a href="/register" class="btn btn-success btn-custom px-4">Đăng ký ngay</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container flex-grow-1 d-flex align-items-center mb-5">
+        <div class="row w-100 align-items-center">
+            
+            <div class="col-lg-6 text-center text-lg-start pe-lg-5">
+                <span class="badge bg-success bg-opacity-10 text-success mb-3 px-3 py-2 rounded-pill border border-success border-opacity-25">
+                    ✨ Phương pháp học thông minh 
+                </span>
+                <h1 class="display-4 hero-title mb-4">
+                    Ghi nhớ từ vựng <br>
+                    <span class="text-highlight">Nhanh chóng & Dễ dàng</span>
+                </h1>
+                <p class="lead text-secondary mb-5 fs-5">
+                    Hệ thống học tập sử dụng phương pháp lặp lại ngắt quãng (Spaced Repetition). Giúp bạn xây dựng vốn từ vựng vững chắc chỉ với 15 phút mỗi ngày.
+                </p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
+                    <a href="/register" class="btn btn-success btn-lg btn-custom px-5 py-3 shadow-sm">
+                        Bắt đầu học ngay 🚀
+                    </a>
+                    <a href="/login" class="btn btn-light btn-lg btn-custom px-5 py-3 shadow-sm border">
+                        Tôi đã có tài khoản
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 d-none d-lg-block position-relative" style="height: 450px;">
+                <div class="card shadow-lg p-4 position-absolute floating-card bg-white" 
+                     style="width: 280px; top: 10%; left: 10%; --rot: -5deg; z-index: 2;">
+                    <div class="text-center">
+                        <h3 class="fw-bold text-primary mb-3">Vocabulary</h3>
+                        <div class="border-top border-2 w-50 mx-auto mb-3"></div>
+                        <p class="fs-5 text-muted mb-0">Từ vựng</p>
+                    </div>
+                </div>
+                
+                <div class="card shadow p-4 position-absolute floating-card float-delay bg-white" 
+                     style="width: 260px; top: 35%; right: 5%; --rot: 8deg; z-index: 1;">
+                    <div class="text-center">
+                        <h3 class="fw-bold text-success mb-3">Architecture</h3>
+                        <div class="border-top border

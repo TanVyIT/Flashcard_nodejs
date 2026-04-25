@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .profile-card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        .profile-card h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .info {
+            text-align: left;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+        .info p {
+            margin: 8px 0;
+            color: #555;
+        }
+        .btn-logout {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #dc3545; /* Màu đỏ của nút Đăng xuất */
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .btn-logout:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <span class="text-secondary me-3" style="font-size: 0.95rem;">Xin chào, <strong class="text-dark"><%= locals.username ? locals.username : 'Khách' %></strong>!</span>
+        
+        <div class="info">
+            <p><strong>Thông tin tài khoản:</strong></p>
+            <p>ID: <%= userId ? userId : 'Không xác định' %></p>
+            </div>
+
+        <a href="/logout" class="btn-logout">Đăng xuất</a>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
+const path = require('path');
+const session = require('express-session'); 
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+
+// 1. CẤU HÌNH VIEW ENGINE 
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'src', 'views')); 
+
+// 2. MIDDLEWARES & SESSION
+
+app.use(morgan('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'static')));
+
+app.use(session({
+    secret: 'jwtcookie@tanvyqazplm', 
+    resave: false,
+    saveUninitialized: true,
+    cookie: { maxAge: 1000 * 60 * 60 * 24 } //timelive: 1d
+}));
+
+app.use((req, res, next) => {
+    res.locals.username = req.session.username || null;
+    next();
+});
+
+app.get('/', (req, res) => {
+    res.render('welcome'); 
+});
+
+const flashcardRoutes = require('./src/routes/flashcardRoutes');
+const authRoutes = require('./src/routes/authRoutes');
+app.use('/', authRoutes);
+app.use('/', flashcardRoutes);
+
+
+const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/flashcard_db';
+mongoose.connect(mongoURI)
+    .then(() => console.log(' Đã kết nối thành công với MongoDB!'))
+    .catch((err) => console.error(' Lỗi kết nối MongoDB:', err));
+
+
+app.listen(port, () => {
+    console.log(` Server đang chạy tại http://localhost:${port}`);
+});

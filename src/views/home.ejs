@@ -1,0 +1,123 @@
+<%- include('components/header') %>
+    <style>
+        /* Container tạo không gian 3D */
+        .flip-card {
+            background-color: transparent;
+            height: 150px;
+            /* Cố định chiều cao cho thẻ */
+            perspective: 1000px;
+            /* Độ sâu 3D */
+            cursor: pointer;
+        }
+
+        /* Phần ruột chứa 2 mặt thẻ */
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            /* Tốc độ lật */
+            transform-style: preserve-3d;
+        }
+
+        /* Kích hoạt lật khi di chuột vào (Hover) */
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Cài đặt chung cho cả mặt trước và sau */
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            /* Dành cho Safari */
+            backface-visibility: hidden;
+            /* Che mặt sau đi khi lật */
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* Mặt trước (Hiện từ vựng) */
+        .flip-card-front {
+            background-color: #ffffff;
+            border: 2px solid #e0e0e0;
+        }
+
+        .flip-card-back {
+            background-color: #e8f5e9;
+            /* Nền xanh nhạt cho đáp án */
+            color: white;
+            transform: rotateY(180deg);
+            /* Quay lưng sẵn chờ lật */
+            border: 2px solid #4caf50;
+        }
+    </style>
+    <div class="container">
+        <h2 class="text-center mb-4 fw-bold text-uppercase">Thêm Thẻ Học Mới</h2>
+
+        <form action="/add" method="POST" class="bg-white p-4 rounded shadow-sm border">
+            <div class="row mb-3">
+                <div class="col-md-5">
+                    <label class="form-label fw-bold text-secondary">Từ Tiếng Anh</label>
+                    <input id="ip1" type="text" class="form-control form-control-lg" name="word"
+                        placeholder="Ví dụ: Apple..." required>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label fw-bold text-secondary">Ý Nghĩa</label>
+                    <input id="ip2" type="text" class="form-control form-control-lg" name="meaning"
+                        placeholder="Ví dụ: Quả táo..." required>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-success w-100 btn-lg fw-bold" id="submit"> + Thêm </button>
+                </div>
+            </div>
+        </form>
+
+        <hr class="my-5">
+
+        <h3 class="mb-4"> Danh sách từ vựng của bạn</h3>
+        <div class="row mt-4">
+
+            <% if (flashcards && flashcards.length> 0) { %>
+                <div class="row mt-4">
+                    <% flashcards.forEach(function(card) { %>
+
+                        <div class="col-md-4 mb-4">
+                            <div class="flip-card">
+                                <div class="flip-card-inner">
+
+                                    <div class="flip-card-front">
+                                        <h3 class="card-title text-primary fw-bold m-0">
+                                            <%= card.word %>
+                                        </h3>
+                                    </div>
+
+                                    <div class="flip-card-back">
+                                        <p class="card-text fs-4 text-success fw-bold m-0">
+                                            <%= card.meaning %>
+                                        </p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <% }); %>
+                </div>
+                <% } else { %>
+                    <p class="text-muted text-center mt-4">Chưa có từ vựng nào. Hãy thêm từ đầu tiên đi nhé!</p>
+                    <% } %>
+
+        </div>
+    </div>
+
+    <%- include('components/footer') %>
