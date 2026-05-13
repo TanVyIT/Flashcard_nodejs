@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const session = require('express-session'); 
+const flash = require('connect-flash');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -30,8 +31,11 @@ app.use(session({
     cookie: { maxAge: 1000 * 60 * 60 * 24 } //timelive: 1d
 }));
 
+app.use(flash());
 app.use((req, res, next) => {
     res.locals.username = req.session.username || null;
+    res.locals.success_msg = req.flash('success_msg');
+    res.locals.error_msg = req.flash('error_msg');
     next();
 });
 

@@ -1,0 +1,19 @@
+<%- include('components/header') %>
+<div class="container" style="max-width: 600px; margin-top: 40px;">
+    <h2 class="mb-4 text-center">Sửa Thẻ Từ Vựng</h2>
+    <form action="/flashcard/<%= flashcard._id %>/edit" method="POST" class="bg-white p-4 rounded shadow-sm border">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Từ Tiếng Anh</label>
+            <input type="text" class="form-control" name="word" value="<%= flashcard.word %>" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Ý Nghĩa</label>
+            <input type="text" class="form-control" name="meaning" value="<%= flashcard.meaning %>" required>
+        </div>
+        <div class="d-flex justify-content-between">
+            <a href="/home" class="btn btn-secondary">Quay lại</a>
+            <button type="submit" class="btn btn-success">Lưu thay đổi</button>
+        </div>
+    </form>
+</div>
+<%- include('components/footer') %>
