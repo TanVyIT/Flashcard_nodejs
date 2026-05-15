@@ -25,10 +25,10 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'static')));
 
 app.use(session({
-    secret: 'jwtcookie@tanvyqazplm', 
+    secret: process.env.SESSION_SECRET || 'jwtcookie@tanvyqazplm',
     resave: false,
     saveUninitialized: true,
-    cookie: { maxAge: 1000 * 60 * 60 * 24 } //timelive: 1d
+    cookie: { maxAge: 1000 * 60 * 60 * 24 }
 }));
 
 app.use(flash());
@@ -45,8 +45,15 @@ app.get('/', (req, res) => {
 
 const flashcardRoutes = require('./src/routes/flashcardRoutes');
 const authRoutes = require('./src/routes/authRoutes');
-app.use('/', authRoutes);
+const { notFound, errorHandler } = require('./src/middlewares/errorMiddleware');
+
+app.use('/auth', authRoutes);
+app.use('/flashcard', flashcardRoutes);
 app.use('/', flashcardRoutes);
+
+// Error handling middleware (last in the stack)
+app.use(notFound);
+app.use(errorHandler);
 
 
 const mongoURI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/flashcard_db';

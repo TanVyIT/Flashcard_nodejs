@@ -12,8 +12,9 @@ const flashcardSchema = new mongoose.Schema(
             required: true, 
             trim: true 
         },
-        username: {
-            type: String,
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
             required: true
         }
     }, 

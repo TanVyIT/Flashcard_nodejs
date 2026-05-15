@@ -8,25 +8,25 @@ const getRegisterPage = (req, res) => {
 };
 
 // Xử lý khi người dùng bấm nút "Đăng ký"
-const register = async (req, res) => {
+const registerUser = async (req, res) => {
     try {
         const { error, value } = registerSchema.validate(req.body);
         
         if (error) {
             return res.render('error', { 
                 message: error.details[0].message, 
-                backUrl: '/register'
+                backUrl: '/auth/register'
             });
         }
 
         const { username, email, password } = value;
         await authService.registerUser(username, email, password);
         
-        res.redirect('/login'); 
+        res.redirect('/auth/login'); 
     } catch (error) {
         res.render('error', { 
             message: error.message, 
-            backUrl: '/register'
+            backUrl: '/auth/register'
         });
     }
 };
@@ -44,21 +44,21 @@ const login = async (req, res) => {
         if (error) {
             return res.render('error', { 
                 message: error.details[0].message, 
-                backUrl: '/login' 
+                backUrl: '/auth/login' 
             });
         }
 
         const { username, password } = value;
-        const token = await authService.loginUser(username, password);
-        
-        res.cookie('token', token, { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 });
+        // Lấy user để lấy _id
+        const user = await authService.getUserByUsername(username);
+        await authService.loginUser(username, password);
         req.session.username = username;
-        
+        req.session.userId = user._id;
         res.redirect('/home'); 
    } catch (error) {
         res.render('error', { 
             message: error.message, 
-            backUrl: '/login' 
+            backUrl: '/auth/login' 
         });
     }
 };
@@ -66,19 +66,20 @@ const login = async (req, res) => {
 const getProfile = async (req, res) => {
     try {
         // 1. Kiểm tra xem người dùng đã đăng nhập chưa
-        const username = req.session.username;
-        
-        if (!username) {
-            // Nếu chưa có session, đẩy về trang đăng nhập
-            return res.redirect('/login');
+        const userId = req.session.userId;
+        if (!userId) {
+            return res.redirect('/auth/login');
         }
-
-        // 2. Lấy thêm thông tin để hiển thị cho đẹp (Ví dụ: tổng số thẻ đã tạo)
-        const totalCards = await flashcardService.countTotalFlashcards(username);
-
-        // 3. Render ra trang profile và truyền dữ liệu sang
+        // 2. Lấy user để lấy username
+        const user = await authService.getUserById(userId);
+        if (!user) {
+            return res.render('error', { message: 'Không tìm thấy người dùng.', backUrl: '/home' });
+        }
+        // 3. Lấy tổng số thẻ đã tạo
+        const totalCards = await flashcardService.countTotalFlashcards(userId);
+        // 4. Render ra trang profile và truyền dữ liệu sang
         res.render('profile', { 
-            username: username,
+            username: user.username,
             totalFlashcards: totalCards
         });
 
@@ -95,22 +96,18 @@ const logout = (req, res) => {
             console.error('Lỗi khi hủy session:', err);
             return res.status(500).send('Lỗi khi đăng xuất');
         }
-        res.clearCookie('connect.sid'); 
-        res.clearCookie('token');      
-        res.redirect('/'); 
+        res.clearCookie('connect.sid');
+        res.redirect('/');
     });
 };
 
-// Hiển thị trang chỉnh sửa hồ sơ
 const getEditProfilePage = async (req, res) => {
     try {
-        const username = req.session.username;
-        if (!username) {
-            return res.redirect('/login');
+        const userId = req.session.userId;
+        if (!userId) {
+            return res.redirect('/auth/login');
         }
-
-        const user = await authService.getUserByUsername(username);
-        
+        const user = await authService.getUserById(userId);
         res.render('edit-profile', { 
             username: user.username,
             email: user.email
@@ -119,12 +116,11 @@ const getEditProfilePage = async (req, res) => {
         console.log("Lỗi khi tải trang chỉnh sửa:", error);
         res.render('error', { 
             message: 'Không thể tải trang chỉnh sửa', 
-            backUrl: '/profile' 
+            backUrl: '/auth/edit-profile' 
         });
     }
 };
 
-// Xử lý cập nhật thông tin hồ sơ
 const updateProfile = async (req, res) => {
     try {
         const { error, value } = editProfileSchema.validate(req.body);
@@ -132,46 +128,42 @@ const updateProfile = async (req, res) => {
         if (error) {
             return res.render('error', { 
                 message: error.details[0].message, 
-                backUrl: '/edit-profile'
+                backUrl: '/auth/edit-profile'
             });
         }
 
-        const currentUsername = req.session.username;
+        const userId = req.session.userId;
         const { newUsername, newEmail } = value;
-
-        const updatedUser = await authService.updateUserProfile(
-            currentUsername, 
-            newUsername || currentUsername, 
-            newEmail || ''
+        const updatedUser = await authService.updateUserProfileById(
+            userId, 
+            newUsername,
+            newEmail
         );
-
         // Cập nhật session nếu username đã thay đổi
-        if (newUsername && newUsername !== currentUsername) {
+        if (newUsername && newUsername !== req.session.username) {
             req.session.username = updatedUser.username;
         }
 
         res.render('success', {
             message: 'Cập nhật hồ sơ thành công!',
-            backUrl: '/profile'
+            backUrl: '/auth/profile'
         });
     } catch (error) {
         res.render('error', { 
             message: error.message, 
-            backUrl: '/edit-profile'
+            backUrl: '/auth/edit-profile'
         });
     }
 };
 
-// Hiển thị trang đổi mật khẩu
 const getChangePasswordPage = (req, res) => {
-    const username = req.session.username;
-    if (!username) {
-        return res.redirect('/login');
+    const userId = req.session.userId;
+    if (!userId) {
+        return res.redirect('/auth/login');
     }
-    res.render('change-password', { username });
+    res.render('change-password');
 };
 
-// Xử lý đổi mật khẩu
 const changePassword = async (req, res) => {
     try {
         const { error, value } = changePasswordSchema.validate(req.body);
@@ -179,30 +171,28 @@ const changePassword = async (req, res) => {
         if (error) {
             return res.render('error', { 
                 message: error.details[0].message, 
-                backUrl: '/change-password'
+                backUrl: '/auth/change-password'
             });
         }
 
-        const username = req.session.username;
+        const userId = req.session.userId;
         const { currentPassword, newPassword } = value;
-
-        await authService.changePassword(username, currentPassword, newPassword);
-
+        await authService.changePasswordById(userId, currentPassword, newPassword);
         res.render('success', {
             message: 'Đổi mật khẩu thành công!',
-            backUrl: '/profile'
+            backUrl: '/auth/profile'
         });
     } catch (error) {
         res.render('error', { 
             message: error.message, 
-            backUrl: '/change-password'
+            backUrl: '/auth/change-password'
         });
     }
 };
 
 module.exports = {
     getRegisterPage,
-    register,
+    registerUser,
     getLoginPage,
     login,
     getProfile,

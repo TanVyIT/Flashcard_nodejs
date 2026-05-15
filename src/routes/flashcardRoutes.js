@@ -1,24 +1,21 @@
 const express = require('express');
 const router = express.Router();
+
+const { requireAuth } = require('../middlewares/authMiddleware'); 
+const attachUserId = require('../middlewares/attachUserId');
 const flashcardController = require('../controllers/flashcardController');
 
-const { requireAuth } = require('../middlewares/authMiddleware');
+// Áp dụng cho tất cả route flashcard: bắt login + gắn req.userId
+router.use(requireAuth, attachUserId);
 
+router.get(['/','/home'], flashcardController.getFlashcards);
 
-
-// Danh sách thẻ
-router.get('/home', requireAuth, flashcardController.getFlashcards);
-
-// Thêm thẻ
 router.post('/add', flashcardController.addFlashcard);
 
-// Lấy form sửa thẻ
-router.get('/flashcard/:id/edit', requireAuth, flashcardController.getEditFlashcard);
+router.get('/:id/edit', flashcardController.getEditFlashcard);
 
-// Xử lý cập nhật thẻ
-router.post('/flashcard/:id/edit', requireAuth, flashcardController.updateFlashcard);
+router.post('/:id/edit', flashcardController.updateFlashcard);
 
-// Xóa thẻ
-router.post('/flashcard/:id/delete', requireAuth, flashcardController.deleteFlashcard);
+router.post('/:id/delete', flashcardController.deleteFlashcard);
 
 module.exports = router;

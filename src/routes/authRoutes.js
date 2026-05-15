@@ -1,21 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
-
-// Middleware: Trạm kiểm soát xem user đã có "thẻ tên" (session) chưa
-const requireAuth = (req, res, next) => {
-    if (req.session && req.session.username) {
-        return next(); 
-    }
-    res.redirect('/login'); 
-};
+const { requireAuth } = require('../middlewares/authMiddleware');
 
 
 // ROUTES ĐĂNG KÝ & ĐĂNG NHẬP 
 
 router.route('/register')
     .get(authController.getRegisterPage)
-    .post(authController.register);
+    .post(authController.registerUser);
 
 router.route('/login')
     .get(authController.getLoginPage)
@@ -34,7 +27,6 @@ router.get('/change-password', requireAuth, authController.getChangePasswordPage
 
 router.post('/change-password', requireAuth, authController.changePassword);
 
-// Route đăng xuất
 router.get('/logout', authController.logout);
 
 module.exports = router;
