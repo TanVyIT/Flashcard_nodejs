@@ -1,72 +1,57 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hồ sơ cá nhân</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .profile-card {
-            background-color: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            text-align: center;
-            width: 350px;
-        }
-        .profile-card h2 {
-            margin-top: 0;
-            color: #333;
-        }
-        .info {
-            text-align: left;
-            margin: 20px 0;
-            padding: 15px;
-            background-color: #f9f9f9;
-            border-radius: 5px;
-            border: 1px solid #eee;
-        }
-        .info p {
-            margin: 8px 0;
-            color: #555;
-        }
-        .btn-logout {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #dc3545; /* Màu đỏ của nút Đăng xuất */
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            transition: background 0.3s;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .btn-logout:hover {
-            background-color: #c82333;
-        }
-    </style>
-</head>
-<body>
+<%- include('components/header') %>
 
-    <div class="profile-card">
-        <span class="text-secondary me-3" style="font-size: 0.95rem;">Xin chào, <strong class="text-dark"><%= locals.username ? locals.username : 'Khách' %></strong>!</span>
-        
-        <div class="info">
-            <p><strong>Thông tin tài khoản:</strong></p>
-            <p>ID: <%= userId ? userId : 'Không xác định' %></p>
+<div class="container" style="flex: 1; min-height: 80vh; padding-top: 50px; padding-bottom: 50px;">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0" style="border-radius: 15px;">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar" 
+                             style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #27ae60;">
+                        <h2 class="fw-bold mt-4 mb-1" style="color: #2c3e50;">Xin chào, <%= username %>!</h2>
+                        <p class="text-muted mb-4">Thành viên của Flashcard MVC</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-center mt-4 mb-5">
+                        <div class="text-center px-4" style="border-right: 1px solid #dee2e6;">
+                            <h3 class="fw-bold text-success mb-0"><%= totalFlashcards %></h3>
+                            <span class="text-muted" style="font-size: 14px;">Từ vựng đã tạo</span>
+                        </div>
+                        <div class="text-center px-4">
+                            <h3 class="fw-bold text-primary mb-0">PRO</h3>
+                            <span class="text-muted" style="font-size: 14px;">Hạng thành viên</span>
+                        </div>
+                    </div>
+
+                    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h5 class="fw-bold mb-3">Thông tin tài khoản</h5>
+                        <div class="mb-3">
+                            <small class="text-muted">Tên đăng nhập</small>
+                            <p class="mb-0 fw-5"><%= username %></p>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="/auth/edit-profile" class="btn btn-primary" style="border-radius: 8px; padding: 10px;">
+                             Chỉnh sửa thông tin
+                        </a>
+                        <a href="/auth/change-password" class="btn btn-warning" style="border-radius: 8px; padding: 10px;">
+                             Đổi mật khẩu
+                        </a>
+                        <a href="/flashcard" class="btn btn-outline-success" style="border-radius: 8px; padding: 10px;">
+                            &laquo; Quay lại học tiếp
+                        </a>
+                        <a href="/auth/logout" class="btn btn-outline-danger" style="border-radius: 8px; padding: 10px;">
+                             Đăng xuất
+                        </a>
+                    </div>
+                </div>
             </div>
-
-        <a href="/logout" class="btn-logout">Đăng xuất</a>
+        </div>
     </div>
+</div>
 
-</body>
-</html>
+<%- include('components/footer') %>

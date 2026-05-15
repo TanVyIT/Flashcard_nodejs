@@ -1,0 +1,53 @@
+<%- include('components/header') %>
+
+<div class="container" style="flex: 1; min-height: 80vh; padding-top: 50px; padding-bottom: 50px;">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0" style="border-radius: 15px;">
+                <div class="card-header bg-primary text-white p-4" style="border-radius: 15px 15px 0 0;">
+                    <h3 class="mb-0">✏️ Chỉnh sửa thông tin cá nhân</h3>
+                </div>
+                <div class="card-body p-5">
+                    <form action="/auth/edit-profile" method="POST">
+                        
+                        <div class="mb-4">
+                            <label for="currentUsername" class="form-label fw-bold">Tên đăng nhập hiện tại</label>
+                            <input type="text" class="form-control" id="currentUsername" 
+                                   value="<%= username %>" disabled style="border-radius: 8px;">
+                            <small class="text-muted">Không thể thay đổi</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="newUsername" class="form-label fw-bold">Tên đăng nhập mới (tùy chọn)</label>
+                            <input type="text" class="form-control" id="newUsername" name="newUsername" 
+                                   placeholder="Để trống nếu không muốn đổi" style="border-radius: 8px;">
+                            <small class="text-muted">Tối thiểu 3 ký tự, chỉ chứa chữ cái và số</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="newEmail" class="form-label fw-bold">Email mới (tùy chọn)</label>
+                            <input type="email" class="form-control" id="newEmail" name="newEmail" 
+                                   placeholder="<%= email %>" style="border-radius: 8px;">
+                            <small class="text-muted">Để trống nếu không muốn đổi</small>
+                        </div>
+
+                        <div class="alert alert-info" role="alert">
+                            <strong>💡 Lưu ý:</strong> Chỉ nhập thông tin bạn muốn thay đổi
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold py-2" style="border-radius: 8px;">
+                                 Lưu thay đổi
+                            </button>
+                            <a href="/auth/profile" class="btn btn-outline-secondary fw-bold py-2" style="border-radius: 8px;">
+                                ← Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('components/footer') %>

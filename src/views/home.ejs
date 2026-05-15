@@ -59,10 +59,23 @@
             border: 2px solid #4caf50;
         }
     </style>
-    <div class="container">
-        <h2 class="text-center mb-4 fw-bold text-uppercase">Thêm Thẻ Học Mới</h2>
 
-        <form action="/add" method="POST" class="bg-white p-4 rounded shadow-sm border">
+    <div class="container" style="flex: 1; min-height: 80vh; padding-bottom: 50px;">
+        <% if (success_msg && success_msg.length > 0) { %>
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (error_msg && error_msg.length > 0) { %>
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <h2 class="text-center mb-4 fw-bold text-uppercase mt-4">Thêm Thẻ Học Mới</h2>
+
+        <form action="/flashcard/add" method="POST" class="bg-white p-4 rounded shadow-sm border">
             <div class="row mb-3">
                 <div class="col-md-5">
                     <label class="form-label fw-bold text-secondary">Từ Tiếng Anh</label>
@@ -85,39 +98,63 @@
         <hr class="my-5">
 
         <h3 class="mb-4"> Danh sách từ vựng của bạn</h3>
-        <div class="row mt-4">
 
-            <% if (flashcards && flashcards.length> 0) { %>
-                <div class="row mt-4">
-                    <% flashcards.forEach(function(card) { %>
-
-                        <div class="col-md-4 mb-4">
-                            <div class="flip-card">
-                                <div class="flip-card-inner">
-
-                                    <div class="flip-card-front">
-                                        <h3 class="card-title text-primary fw-bold m-0">
-                                            <%= card.word %>
-                                        </h3>
-                                    </div>
-
-                                    <div class="flip-card-back">
-                                        <p class="card-text fs-4 text-success fw-bold m-0">
-                                            <%= card.meaning %>
-                                        </p>
-                                    </div>
-
+        <% if (flashcards && flashcards.length > 0) { %>
+            <div class="row mt-4">
+                <% flashcards.forEach(function(card) { %>
+                    <div class="col-md-4 mb-4">
+                        <div class="flip-card">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <h3 class="card-title text-primary fw-bold m-0">
+                                        <%= card.word %>
+                                    </h3>
+                                </div>
+                                <div class="flip-card-back">
+                                    <p class="card-text fs-4 text-success fw-bold m-0">
+                                        <%= card.meaning %>
+                                    </p>
                                 </div>
                             </div>
                         </div>
+                        <div class="d-flex justify-content-center mt-2" style="gap: 10px;">
+                            <a href="/flashcard/<%= card._id %>/edit" class="btn btn-warning btn-sm">Sửa</a>
+                            <form action="/flashcard/<%= card._id %>/delete" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc muốn xóa thẻ này?');">Xóa</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
 
-                        <% }); %>
-                </div>
-                <% } else { %>
-                    <p class="text-muted text-center mt-4">Chưa có từ vựng nào. Hãy thêm từ đầu tiên đi nhé!</p>
+            <% if (totalPages > 1) { %>
+                <div class="d-flex justify-content-center align-items-center mt-5" style="gap: 10px;">
+                    
+                    <% if (currentPage > 1) { %>
+                        <a href="/home?page=<%= currentPage - 1 %>" style="padding: 8px 15px; background: #eee; border-radius: 5px; text-decoration: none; color: #333; font-weight: bold;">&laquo; Trước</a>
                     <% } %>
 
-        </div>
+                    <% for(let i = 1; i <= totalPages; i++) { %>
+                        <a href="/home?page=<%= i %>" 
+                           style="padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: bold; transition: 0.3s;
+                                  <%= currentPage === i ? 'background: #27ae60; color: white; box-shadow: 0 4px 6px rgba(39, 174, 96, 0.3);' : 'background: #eee; color: #333;' %>">
+                            <%= i %>
+                        </a>
+                    <% } %>
+
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/home?page=<%= currentPage + 1 %>" style="padding: 8px 15px; background: #eee; border-radius: 5px; text-decoration: none; color: #333; font-weight: bold;">Sau &raquo;</a>
+                    <% } %>
+
+                </div>
+            <% } %>
+
+        <% } else { %>
+            <div class="text-center mt-5">
+                <h5 class="text-muted">Chưa có từ vựng nào. Hãy thêm từ đầu tiên đi nhé!</h5>
+            </div>
+        <% } %>
+
     </div>
 
-    <%- include('components/footer') %>
+<%- include('components/footer') %>

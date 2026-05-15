@@ -1,9 +1,13 @@
+// Kiểm tra từ đã tồn tại cho userId
+const isWordExists = async (userId, word) => {
+    return await Flashcard.findOne({ userId, word });
+};
 const Flashcard = require('../models/flashcardModel');
 
 
-const getAllFlashcards = async (username) => {
+const getAllFlashcards = async (userId) => {
     // Lấy thẻ của đúng user và sắp xếp thẻ mới nhất lên đầu
-    return await Flashcard.find({ username: username }).sort({ createdAt: -1 });
+    return await Flashcard.find({ userId: userId }).sort({ createdAt: -1 });
 };
 
 
@@ -12,8 +16,41 @@ const createFlashcard = async (flashcardData) => {
     return await newFlashcard.save();
 };
 
+const getPaginatedFlashcards = async (userId, skip, limit) => {
+    // .sort({ createdAt: -1 }) để hiện những từ mới thêm lên đầu
+    return await Flashcard.find({ userId: userId })
+                          .sort({ createdAt: -1 }) 
+                          .skip(skip)
+                          .limit(limit);
+};
+
+// 2. Đếm tổng số thẻ của user đó
+const countTotalFlashcards = async (userId) => {
+    return await Flashcard.countDocuments({ userId: userId });
+};
+
+// Lấy 1 flashcard theo id
+const getFlashcardById = async (id) => {
+    return await Flashcard.findById(id);
+};
+
+// Cập nhật flashcard
+const updateFlashcard = async (id, data) => {
+    return await Flashcard.findByIdAndUpdate(id, data, { new: true });
+};
+
+// Xóa flashcard
+const deleteFlashcard = async (id) => {
+    return await Flashcard.findByIdAndDelete(id);
+};
 
 module.exports = {
     getAllFlashcards,
-    createFlashcard
+    createFlashcard,
+    getPaginatedFlashcards,
+    countTotalFlashcards,
+    getFlashcardById,
+    updateFlashcard,
+    deleteFlashcard
+    ,isWordExists
 };

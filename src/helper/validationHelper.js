@@ -43,10 +43,38 @@ const flashcardSchema = Joi.object({
     })
 });
 
+// 4. Schema Chỉnh sửa hồ sơ
+const editProfileSchema = Joi.object({
+    newUsername: Joi.string().alphanum().min(3).max(30).optional().allow('').messages({
+        'string.min': 'Tên đăng nhập phải có ít nhất 3 ký tự.',
+        'string.alphanum': 'Tên đăng nhập chỉ được chứa chữ cái và số.'
+    }),
+    newEmail: Joi.string().email().optional().allow('').messages({
+        'string.email': 'Email không đúng định dạng (Ví dụ: abc@gmail.com).'
+    })
+});
+
+// 5. Schema Đổi mật khẩu
+const changePasswordSchema = Joi.object({
+    currentPassword: Joi.string().required().messages({
+        'string.empty': 'Vui lòng nhập mật khẩu hiện tại.'
+    }),
+    newPassword: Joi.string().min(6).required().messages({
+        'string.empty': 'Vui lòng nhập mật khẩu mới.',
+        'string.min': 'Mật khẩu phải có ít nhất 6 ký tự.'
+    }),
+    confirmPassword: Joi.any().valid(Joi.ref('newPassword')).required().messages({
+        'any.only': 'Mật khẩu nhập lại không khớp. Vui lòng thử lại!',
+        'any.required': 'Vui lòng xác nhận lại mật khẩu.'
+    })
+});
+
 
 
 module.exports = {
     registerSchema,
     loginSchema,
-    flashcardSchema
+    flashcardSchema,
+    editProfileSchema,
+    changePasswordSchema
 };
